@@ -1,6 +1,7 @@
 import base64
 from pathlib import Path
 
+import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -393,13 +394,25 @@ def render_rotation(df):
     ui.render_table(ui.rotation_table(df, df.columns[0]), bold_first_col=False)
 
 
+def price_chart(*args, **kwargs):
+    """ui.render_price_chart, skipped on a stale-module deploy (see
+    _heatmap_supported) instead of crashing the page."""
+    fn = getattr(ui, "render_price_chart", None)
+    if fn:
+        fn(*args, **kwargs)
+
+
 def movers(df, name_col: str, period: str = "5D"):
     """(best 2, worst 2) rows of [name, Price, period] by that period's return."""
     pcol = ui.resolve_period_col(df, period)
     if pcol is None or name_col not in df.columns or "Price" not in df.columns:
         return df.iloc[0:0], None
     slim = df[[name_col, "Price", pcol]].copy()
-    slim["_r"] = ui._to_num(slim[pcol])
+    slim["_r"] = pd.to_numeric(
+        slim[pcol].astype(str).str.replace("%", "", regex=False)
+                  .str.replace(",", "", regex=False).str.strip(),
+        errors="coerce",
+    )
     slim = slim.dropna(subset=["_r"]).sort_values("_r", ascending=False).drop(columns="_r")
     return slim.head(2), slim.tail(2).iloc[::-1]
 
@@ -596,7 +609,7 @@ elif section == "ETFs US":
     else:
         df = df.drop(df.columns[2], axis=1)
         ui.render_table(df, height=620, searchable=True)
-        ui.render_price_chart(df, "Ticker", "Name", key="etfs_us")
+        price_chart(df, "Ticker", "Name", key="etfs_us")
 
 elif section == "ETFs US Sector Leaders":
     df = safe_load(data.load_etf_sector_leaders)
@@ -656,7 +669,7 @@ elif section == "ETFs US Sector Leaders":
 
         st.caption(f"{len(view)} ETF{'s' if len(view) != 1 else ''}")
         ui.render_table(view, height=620, bold_first_col=False, searchable=True)
-        ui.render_price_chart(view, "Ticker", "Name", key="etf_leaders")
+        price_chart(view, "Ticker", "Name", key="etf_leaders")
 
 elif section == "Leveraged Funds":
     df = safe_load(data.load_leveraged_funds)
@@ -668,7 +681,7 @@ elif section == "Leveraged Funds":
     else:
         df = df.drop(df.columns[3], axis=1)
         ui.render_table(df, searchable=True)
-        ui.render_price_chart(df, "Ticker", "Name", key="leveraged")
+        price_chart(df, "Ticker", "Name", key="leveraged")
 
 elif section == "Leveraged Sector Leaders":
     df = safe_load(data.load_leveraged_sector_leaders)
@@ -697,7 +710,7 @@ elif section == "Leveraged Sector Leaders":
             view = view[view["Leverage"] == lev]
         st.caption(f"{len(view)} fund{'s' if len(view) != 1 else ''}")
         ui.render_table(view, height=620, bold_first_col=False, searchable=True)
-        ui.render_price_chart(view, "Ticker", "Name", key="lev_leaders")
+        price_chart(view, "Ticker", "Name", key="lev_leaders")
 
 elif section == "ETFs India":
     df = safe_load(data.load_etfs_india)
@@ -710,7 +723,7 @@ elif section == "ETFs India":
         raw = df
         df = df.drop(df.columns[1], axis=1)
         ui.render_table(df, bold_first_col=False, searchable=True)
-        ui.render_price_chart(raw, raw.columns[1], "ETF Name", key="etfs_india")
+        price_chart(raw, raw.columns[1], "ETF Name", key="etfs_india")
 
 elif section == "Commodity ETFs":
     df = safe_load(data.load_commodity_etfs)
@@ -724,7 +737,7 @@ elif section == "Commodity ETFs":
         df = df.drop(df.columns[3], axis=1)
         df = ui.sort_by_keyword(df, "5d")
         ui.render_table(df, bold_first_col=False)
-        ui.render_price_chart(df, "Ticker", "ETF name", key="commodity")
+        price_chart(df, "Ticker", "ETF name", key="commodity")
 
 elif section == "Leveraged Commodity Funds":
     df = safe_load(data.load_leveraged_commodity_funds)
@@ -739,7 +752,7 @@ elif section == "Leveraged Commodity Funds":
         if len(df.columns) > 4:
             df = df.drop(df.columns[4], axis=1)
         ui.render_table(df)
-        ui.render_price_chart(df, "Ticker", "Name", key="lev_commodity")
+        price_chart(df, "Ticker", "Name", key="lev_commodity")
 
 elif section == "Crypto":
     df = safe_load(data.load_crypto)
@@ -750,7 +763,7 @@ elif section == "Crypto":
         ui.load_error()
     else:
         ui.render_table(df)
-        ui.render_price_chart(df, "Coin Ticker", "Name", key="crypto")
+        price_chart(df, "Coin Ticker", "Name", key="crypto")
 
 elif section == "Mutual Funds India":
     df = safe_load(data.load_mutual_funds)
