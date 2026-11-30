@@ -232,11 +232,12 @@ st.markdown(
 
 # ── Session defaults ────────────────────────────────────────
 if "section" not in st.session_state:
-    st.session_state.section = "Global Indices"
+    st.session_state.section = "Overview"
 
 # ── Sidebar navigation ─────────────────────────────────────
 NAV = {
     "MARKETS": [
+        ("Overview",                          "Overview"),
         ("Live Market",                       "Live Market"),
         ("Global Indices",                    "Global Indices"),
         ("Additional Global Indices",         "Additional Global Indices"),
@@ -364,18 +365,18 @@ def _heatmap_supported() -> bool:
     is reloaded but the cached dashboard.ui predates these functions —
     in that case we silently fall back to the table view instead of
     crashing with an AttributeError."""
-    return all(hasattr(ui, attr) for attr in ("render_heatmap", "resolve_period_col"))
+    return all(hasattr(ui, attr) for attr in ("render_heatmap", "resolve_period_col", "rotation_table"))
 
 
 def heatmap_controls(key: str):
-    """Render the Table/Heatmap toggle + period selector. Returns
-    (view, period) where view is 'Table' or 'Heatmap'. If the heatmap
-    helpers aren't available (stale module), only Table is offered."""
+    """Render the Table/Heatmap/Rotation toggle + period selector. Returns
+    (view, period). If the heatmap helpers aren't available (stale module),
+    only Table is offered."""
     if not _heatmap_supported():
         return "Table", "5D"
     c1, c2 = st.columns([1, 1])
     with c1:
-        view = st.radio("View", ["Table", "Heatmap"], horizontal=True,
+        view = st.radio("View", ["Table", "Heatmap", "Rotation"], horizontal=True,
                         label_visibility="collapsed", key=f"view_{key}")
     period = "5D"
     if view == "Heatmap":
@@ -383,6 +384,36 @@ def heatmap_controls(key: str):
             period = st.selectbox("Color by", _HEATMAP_PERIODS, index=1,
                                   key=f"period_{key}")
     return view, period
+
+
+def render_rotation(df):
+    st.caption("Rank by return over each period (1 = best). A positive rank change "
+               "means the sector ranks higher over 1 month than over 6 months: "
+               "money rotating in.")
+    ui.render_table(ui.rotation_table(df, df.columns[0]), bold_first_col=False)
+
+
+def movers(df, name_col: str, period: str = "5D"):
+    """(best 2, worst 2) rows of [name, Price, period] by that period's return."""
+    pcol = ui.resolve_period_col(df, period)
+    if pcol is None or name_col not in df.columns or "Price" not in df.columns:
+        return df.iloc[0:0], None
+    slim = df[[name_col, "Price", pcol]].copy()
+    slim["_r"] = ui._to_num(slim[pcol])
+    slim = slim.dropna(subset=["_r"]).sort_values("_r", ascending=False).drop(columns="_r")
+    return slim.head(2), slim.tail(2).iloc[::-1]
+
+
+# (title, loader, label column) for the Overview page.
+_OVERVIEW = [
+    ("Global Indices",   lambda: data.load_global_indices()[0], "Index Name"),
+    ("NIFTY Sectors",    data.load_nifty_sectors,               "Index"),
+    ("S&P 500 Sectors",  data.load_sp500_sectors,               "Sector"),
+    ("ETFs US",          data.load_etfs_us,                     "Ticker"),
+    ("ETFs India",       data.load_etfs_india,                  "ETF Name"),
+    ("Commodity ETFs",   data.load_commodity_etfs,              "Ticker"),
+    ("Crypto",           data.load_crypto,                      "Name"),
+]
 
 
 # ── Mobile nav (derived from the single-source NAV) ─────────
@@ -395,7 +426,20 @@ ui.mobile_nav(_KEY_TO_LABEL.get(st.session_state.section, st.session_state.secti
 # ── Main content ────────────────────────────────────────────
 section = st.session_state.section
 
-if section == "Live Market":
+if section == "Overview":
+    price_as_of, _ = data.load_stocks_metadata("Global Indices")
+    ui.section_header("Overview", "Best and worst 5-day movers in each market",
+                      price_as_of=price_as_of)
+    for title, loader, name_col in _OVERVIEW:
+        ui.secondary_label(title)
+        df = safe_load(loader)
+        best, worst = movers(df, name_col) if df is not None else (None, None)
+        if best is None or best.empty:
+            st.caption("No 5-day data right now.")
+        else:
+            ui.render_stat_cards(best, secondary_df=worst)
+
+elif section == "Live Market":
     ui.section_header("Live Market", "Live NSE prices · updates while the market is open",
                       price_as_of=f"Price as on {ui.today_ist_label()}")
     _fb_cfg = firebase_web_config()
@@ -447,6 +491,8 @@ elif section == "S&P 500 Sectors":
             df = ui.sort_by_keyword(df, period)
             link = "__link__Sector" if "__link__Sector" in df.columns else None
             ui.render_heatmap(df, df.columns[0], pcol, link_col=link)
+        elif view == "Rotation":
+            render_rotation(df)
         else:
             df = ui.sort_by_keyword(df, "5d")
             ui.render_stat_cards(df)
@@ -533,6 +579,8 @@ elif section == "NIFTY Sectors":
             df = ui.sort_by_keyword(df, period)
             link = "__link__Index" if "__link__Index" in df.columns else None
             ui.render_heatmap(df, df.columns[0], pcol, link_col=link)
+        elif view == "Rotation":
+            render_rotation(df)
         else:
             df = ui.sort_by_keyword(df, "5d")
             ui.render_stat_cards(df.drop(df.columns[2], axis=1))   # exclude P/E from cards
@@ -548,6 +596,7 @@ elif section == "ETFs US":
     else:
         df = df.drop(df.columns[2], axis=1)
         ui.render_table(df, height=620, searchable=True)
+        ui.render_price_chart(df, "Ticker", "Name", key="etfs_us")
 
 elif section == "ETFs US Sector Leaders":
     df = safe_load(data.load_etf_sector_leaders)
@@ -607,6 +656,7 @@ elif section == "ETFs US Sector Leaders":
 
         st.caption(f"{len(view)} ETF{'s' if len(view) != 1 else ''}")
         ui.render_table(view, height=620, bold_first_col=False, searchable=True)
+        ui.render_price_chart(view, "Ticker", "Name", key="etf_leaders")
 
 elif section == "Leveraged Funds":
     df = safe_load(data.load_leveraged_funds)
@@ -618,6 +668,7 @@ elif section == "Leveraged Funds":
     else:
         df = df.drop(df.columns[3], axis=1)
         ui.render_table(df, searchable=True)
+        ui.render_price_chart(df, "Ticker", "Name", key="leveraged")
 
 elif section == "Leveraged Sector Leaders":
     df = safe_load(data.load_leveraged_sector_leaders)
@@ -646,6 +697,7 @@ elif section == "Leveraged Sector Leaders":
             view = view[view["Leverage"] == lev]
         st.caption(f"{len(view)} fund{'s' if len(view) != 1 else ''}")
         ui.render_table(view, height=620, bold_first_col=False, searchable=True)
+        ui.render_price_chart(view, "Ticker", "Name", key="lev_leaders")
 
 elif section == "ETFs India":
     df = safe_load(data.load_etfs_india)
@@ -655,8 +707,10 @@ elif section == "ETFs India":
     if df is None:
         ui.load_error()
     else:
+        raw = df
         df = df.drop(df.columns[1], axis=1)
         ui.render_table(df, bold_first_col=False, searchable=True)
+        ui.render_price_chart(raw, raw.columns[1], "ETF Name", key="etfs_india")
 
 elif section == "Commodity ETFs":
     df = safe_load(data.load_commodity_etfs)
@@ -670,6 +724,7 @@ elif section == "Commodity ETFs":
         df = df.drop(df.columns[3], axis=1)
         df = ui.sort_by_keyword(df, "5d")
         ui.render_table(df, bold_first_col=False)
+        ui.render_price_chart(df, "Ticker", "ETF name", key="commodity")
 
 elif section == "Leveraged Commodity Funds":
     df = safe_load(data.load_leveraged_commodity_funds)
@@ -684,6 +739,7 @@ elif section == "Leveraged Commodity Funds":
         if len(df.columns) > 4:
             df = df.drop(df.columns[4], axis=1)
         ui.render_table(df)
+        ui.render_price_chart(df, "Ticker", "Name", key="lev_commodity")
 
 elif section == "Crypto":
     df = safe_load(data.load_crypto)
@@ -694,6 +750,7 @@ elif section == "Crypto":
         ui.load_error()
     else:
         ui.render_table(df)
+        ui.render_price_chart(df, "Coin Ticker", "Name", key="crypto")
 
 elif section == "Mutual Funds India":
     df = safe_load(data.load_mutual_funds)

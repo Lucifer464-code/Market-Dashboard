@@ -173,6 +173,8 @@ def render_table(df: pd.DataFrame, height: int | None = None, bold_first_col: bo
 
     def _fmt(val):
         """Format numeric values to exactly 2 decimal places; leave others unchanged."""
+        if pd.api.types.is_integer(val):   # computed ranks, not sheet strings
+            return val
         try:
             s = str(val).replace("%", "").replace("+", "").replace(",", "").strip()
             if s in ("", "NA", "N/A", "-"):
@@ -349,6 +351,32 @@ def resolve_period_col(df: pd.DataFrame, period: str) -> str | None:
     return None
 
 
+def _to_num(s: pd.Series) -> pd.Series:
+    return pd.to_numeric(
+        s.astype(str).str.replace("%", "", regex=False).str.replace(",", "", regex=False).str.strip(),
+        errors="coerce",
+    )
+
+
+def rotation_table(df: pd.DataFrame, name_col: str,
+                   periods: tuple[str, ...] = ("6M", "3M", "1M")) -> pd.DataFrame:
+    """Rank each row by its return over each period (1 = best), longest
+    period first. 'Rank change' > 0 means the row ranks higher over the
+    shortest period than the longest one: money rotating into it.
+    Returns an empty frame if any period column is missing."""
+    cols = [resolve_period_col(df, p) for p in periods]
+    if None in cols:
+        return pd.DataFrame()
+    out = pd.DataFrame({name_col: df[name_col]})
+    # "Mo" not "M": a "6M" in the header would trip _pct_cols' red/green styling.
+    for p, c in zip(periods, cols):
+        out[f"{p[:-1]} Mo rank"] = _to_num(df[c]).rank(ascending=False, method="min").astype("Int64")
+    first, last = f"{periods[0][:-1]} Mo rank", f"{periods[-1][:-1]} Mo rank"
+    out["Rank change"] = out[first] - out[last]
+    out[cols[-1]] = df[cols[-1]]
+    return out.sort_values(last).reset_index(drop=True)
+
+
 def render_heatmap(df: pd.DataFrame, name_col: str, period_col: str,
                    link_col: str | None = None):
     """Render sectors as a colored CSS-grid heatmap.
@@ -415,6 +443,42 @@ def render_heatmap(df: pd.DataFrame, name_col: str, period_col: str,
 </body></html>
 """
     components.html(html, height=frame_height, scrolling=False)
+
+
+@st.cache_data(ttl=28800, show_spinner=False)
+def _price_history(ticker: str) -> pd.Series:
+    import yfinance as yf
+    hist = yf.Ticker(ticker).history(period="1y")
+    return hist["Close"] if not hist.empty else pd.Series(dtype=float)
+
+
+def render_price_chart(df: pd.DataFrame, ticker_col: str, name_col: str | None = None,
+                       key: str = ""):
+    """Ticker picker under a table that draws its 1-year close (Yahoo Finance).
+    A picker, not a row click: tables are static HTML iframes that can't
+    send a click back to Python."""
+    if df.empty or ticker_col not in df.columns:
+        return
+    labels = {}
+    for _, row in df.iterrows():
+        t = str(row[ticker_col]).strip()
+        if t and t.upper() != "NA":
+            name = str(row[name_col]).strip() if name_col and name_col in df.columns else ""
+            labels[t] = f"{t} — {name}" if name and name != t else t
+    if not labels:
+        return
+    pick = st.selectbox("Price chart", list(labels), index=None, format_func=labels.get,
+                        placeholder="Chart a ticker (1 year)…", key=f"chart_{key}")
+    if pick is None:
+        return
+    try:
+        closes = _price_history(pick)
+    except Exception:
+        closes = pd.Series(dtype=float)
+    if closes.empty:
+        st.info(f"No price history found for {pick}.")
+        return
+    st.line_chart(closes.rename(pick), height=280)
 
 
 def render_live_market(firebase_config: dict):
