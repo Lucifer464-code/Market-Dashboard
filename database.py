@@ -215,6 +215,11 @@ class ReturnCalculator:
 
         def price_at(target_date):
             target = pd.Timestamp(target_date)
+            # History starts after the target: not listed yet, so no return
+            # (stepping forward made a 2025 IPO show a 3Y return). 5 days of
+            # slack keeps a weekend/holiday target just before day one.
+            if s_naive.index[0] - target > pd.Timedelta(days=5):
+                return None
             # For historical lookbacks: step forward to next trading day (matches Google Finance)
             # but only look within the historical data, not beyond the last available date
             eligible_fwd = s_naive[(s_naive.index >= target) & (s_naive.index <= s_naive.index[-1])]
