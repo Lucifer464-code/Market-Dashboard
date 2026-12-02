@@ -827,6 +827,7 @@ elif section == "ATH US":
         ui.load_error()
     else:
         ui.render_table(df, height=620, searchable=True)
+        price_chart(df, "Ticker", "Name", key="ath_us")
 
 elif section == "ATH India":
     df = safe_load(data.load_ath_india)
@@ -840,6 +841,9 @@ elif section == "ATH India":
         ui.load_error()
     else:
         ui.render_table(df, height=620, searchable=True)
+        # Sheet holds bare NSE symbols; Yahoo needs the .NS suffix.
+        price_chart(df.assign(Ticker=df["Ticker"].astype(str).str.strip() + ".NS"),
+                    "Ticker", "Name", key="ath_india")
 
 elif section == "Indian Investors":
     df = safe_load(data.load_investor_holdings)
