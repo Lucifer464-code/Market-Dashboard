@@ -1351,18 +1351,21 @@ class SP500SectorsEngine:
         A5:I15   : 11 sector rows (Sector | Price | 1D% | 5D% | 1M% | 3M% | 6M% | 1Y% | 3Y%)
     """
 
-    SECTORS = {
-        "Communication Services": "^SP500-50",
-        "Consumer Discretionary": "^SP500-25",
-        "Consumer Staples":       "^SP500-30",
-        "Energy":                 "^SP500-10",
-        "Financials":             "^SP500-40",
-        "Health Care":            "^SP500-35",
-        "Industrials":            "^SP500-20",
-        "Information Technology": "^SP500-45",
-        "Materials":              "^SP500-15",
-        "Real Estate":            "^SP500-60",
-        "Utilities":              "^SP500-55",
+    # Yahoo serves only the latest bar for the ^SP500-xx / ^GSPE index symbols,
+    # so returns come from the SPDR ETF tracking each sector (unadjusted close,
+    # i.e. price return like the index). Price stays the index level.
+    RETURN_PROXY = {
+        "Communication Services": "XLC",
+        "Consumer Discretionary": "XLY",
+        "Consumer Staples":       "XLP",
+        "Energy":                 "XLE",
+        "Financials":             "XLF",
+        "Health Care":            "XLV",
+        "Industrials":            "XLI",
+        "Information Technology": "XLK",
+        "Materials":              "XLB",
+        "Real Estate":            "XLRE",
+        "Utilities":              "XLU",
     }
 
     def __init__(self, sheet_client: GoogleSheetClient):
@@ -1372,14 +1375,15 @@ class SP500SectorsEngine:
         print("Updating S&P 500 Sectors...")
 
         ws   = self.sheet_client.get_worksheet("S&P500 Sectors")
-        rows = ws.get("C4:C14")   # tickers pre-filled by user in col C
+        rows = ws.get("B4:C14")   # sector name + index ticker pre-filled by user
 
         tickers = []
         row_pointer = 4
         for r in rows:
-            symbol = r[0].strip() if r else ""
+            sector = r[0].strip() if len(r) > 0 else ""
+            symbol = r[1].strip() if len(r) > 1 else ""
             if symbol:
-                tickers.append((symbol, row_pointer))
+                tickers.append((symbol, self.RETURN_PROXY.get(sector), row_pointer))
             row_pointer += 1
 
         if not tickers:
@@ -1387,6 +1391,7 @@ class SP500SectorsEngine:
             return
 
         symbols    = [t[0] for t in tickers]
+        proxies    = sorted({t[1] for t in tickers if t[1]})
         end_date   = datetime.now()
         start_date = end_date - relativedelta(years=4)
 
@@ -1396,15 +1401,27 @@ class SP500SectorsEngine:
             auto_adjust = True,
             progress    = False,
         )
+        proxy_data = yf.download(
+            proxies,
+            start       = start_date,
+            auto_adjust = False,   # price return, matching the index
+            progress    = False,
+        ) if proxies else None
 
         updates = []
-        for symbol, sheet_row in tickers:
+        for symbol, proxy, sheet_row in tickers:
             try:
+                if not proxy:
+                    raise ValueError(f"no return proxy for {symbol}")
+                proxy_close = _extract_close(proxy_data, proxy, proxies)
+                if proxy_close is None or proxy_close.empty:
+                    raise ValueError(f"no data for {proxy}")
+                returns = ReturnCalculator.calculate(
+                    proxy_close, ReturnCalculator.last_confirmed_close(proxy_close))
                 close = _extract_close(data, symbol, symbols)
-                if close is None or close.empty:
-                    raise ValueError(f"no data for {symbol}")
-                current_price = ReturnCalculator.last_confirmed_close(close)
-                returns       = ReturnCalculator.calculate(close, current_price)
+                index_price = (ReturnCalculator.last_confirmed_close(close)
+                               if close is not None else None)
+                returns[0] = index_price if index_price is not None else "NA"
             except Exception as e:
                 print(f"  [WARN] {symbol}: {e}")
                 returns = ["NA"] * 8
