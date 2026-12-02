@@ -573,6 +573,16 @@ class YahooDataEngine:
         "cholamaninvfn":        "CHOLAFIN",
         "aditya birla cap":     "ABCAPITAL",
         "fortis health":        "FORTIS",
+        "torrent pharma":       "TORNTPHARM",
+        "adani energy sol":     "ADANIENSOL",
+        "b h e l":              "BHEL",
+        "a b b":                "ABB",
+        "cg power ind":         "CGPOWER",
+        "multi comm exc":       "MCX",
+        "bank of maha":         "MAHABANK",
+        "s a i l":              "SAIL",
+        "welspun":              "WELCORP",   # "Welspun Corp" minus the stripped " corp"
+        "apar inds":            "APARINDS",
     }
 
     def _resolve_indian_ticker(self, name: str, mapping: dict) -> str:
