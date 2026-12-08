@@ -49,7 +49,7 @@ SECTOR_ETFS = {
         "FCG", "MLPX", "CRAK", "PXJ", "URA", "NLR",
     ],
     "Industrials": [
-        "XLI", "VIS", "ITA", "JETS", "IYJ", "PPA", "FIDU", "XAR", "IYT",
+        "XLI", "VIS", "ITA", "JETS", "IYJ", "FIDU", "XAR", "IYT",
         "FXR", "PAVE", "EVX", "SEA", "XTN", "DFEN",
     ],
     "Consumer Discretionary": [
@@ -70,7 +70,7 @@ SECTOR_ETFS = {
         "REZ", "MORT", "INDS", "SRVR", "NETL", "PSR",
     ],
     "Materials": [
-        "XLB", "VAW", "GDX", "GDXJ", "SIL", "XME", "LIT", "COPX", "IYM",
+        "XLB", "VAW", "GDX", "SIL", "XME", "LIT", "COPX", "IYM",
         "FMAT", "PICK", "SLX", "REMX", "URNM", "WOOD",
     ],
 }

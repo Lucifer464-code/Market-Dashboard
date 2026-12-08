@@ -1639,6 +1639,9 @@ def sector_leaders(rows, sector_idx, returns_idx, top_n=3):
     by_sector = defaultdict(list)
     for row in rows:
         sec = str(row[sector_idx]).strip()
+        # Curated sector ETFs carry S&P names ("Health Care"); fold them into
+        # the classifier's names so both land in one group.
+        sec = {v: k for k, v in _SP500_SECTOR_NAMES.items()}.get(sec, sec)
         if sec in _GICS_SECTORS:
             by_sector[sec].append(row)
 
@@ -1916,7 +1919,7 @@ class ManualETFEngine:
             return
 
         # Ticker=B, Name=C, AUM(formatted)=E — matches the etfdb layout that
-        # build_sector_tab reads (B3:M202 -> ticker, name, _, aum, price...).
+        # build_sector_tab reads (B3:M<end_row> -> ticker, name, _, aum, price...).
         updates = []
         for i, (ticker, name, aum_txt) in enumerate(fetched):
             row = next_row + i
@@ -1944,7 +1947,7 @@ class ManualETFEngine:
 
         src = self.sheet_client.get_worksheet("ETFs US")
         # ETFs US: Ticker=B, Name=C, AUM(formatted)=E, Price=F, returns G:M
-        rows = src.get("B3:M202")
+        rows = src.get(f"B3:M{self.SHEET_CONFIGS['ETFs US']['end_row']}")
 
         out_rows = []
         raw = []  # (ticker, name, aum, price, [7 returns])

@@ -99,7 +99,7 @@ _PREFETCH_RANGES: list[tuple[str, str]] = [
     ("NIFTY500Moment.50",             "O4:X40"),
     ("NIFTY500Moment.50",             "B66:E103"),
     ("NIFTY500Moment.50",             "H66:K83"),
-    ("ETFs US",                       "B2:M210"),
+    ("ETFs US",                       "B2:M400"),
     ("ETFs US by Sector",             "A3:M400"),
     ("Leveraged Funds by Theme",      "A3:M400"),
     ("ETFs US Sector Leaders",        "A3:L400"),
@@ -457,7 +457,7 @@ def load_nifty_momentum_sectors():
 @st.cache_data(ttl=28800)
 def load_etfs_us():
     ws = _ws("ETFs US")
-    return _range_to_df(ws, "B2:M210")
+    return _range_to_df(ws, "B2:M400")
 
 
 @st.cache_data(ttl=28800)

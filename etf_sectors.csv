@@ -1,7 +1,10 @@
 ACWI,International
 ACWX,International
+AIQ,Technology
 AIRR,Industrials
 AMLP,Energy
+ARKG,Healthcare
+ARKW,Growth
 AVDE,International
 AVDV,International
 AVEM,Emerging Markets
@@ -11,14 +14,24 @@ AVUV,Value
 BAI,Technology
 BBCA,International
 BBEU,International
+BBH,Healthcare
 BBJP,International
+BBUS,US Broad Market
+BETZ,Consumer Discretionary
+BIZD,Financials
+BLCR,US Broad Market
+BOTZ,Other
 BUFR,Other
+BUG,Technology
 CGDV,Value
 CGGO,International
 CGGR,Growth
 CGUS,US Broad Market
 CIBR,Technology
+COPX,Other
+CORO,International
 COWZ,Value
+CRAK,Energy
 DBEF,International
 DFAC,US Broad Market
 DFAE,Emerging Markets
@@ -27,13 +40,18 @@ DFAS,US Broad Market
 DFAT,Value
 DFAU,US Broad Market
 DFAX,International
+DFEM,Emerging Markets
+DFEN,Other
 DFIC,International
 DFIV,International
+DFSV,Value
 DFUS,US Broad Market
 DFUV,Value
 DGRO,Value
 DGRW,US Broad Market
 DIA,Value
+DIVO,Value
+DRAM,Technology
 DUHP,US Broad Market
 DVY,Value
 DYNF,US Broad Market
@@ -45,38 +63,81 @@ EMXC,Emerging Markets
 ESGD,International
 ESGU,US Broad Market
 ESGV,US Broad Market
+ESPO,Communication Services
+EUFN,International
+EVX,Industrials
+EWC,International
 EWJ,International
+EWT,Other
 EWY,International
 EWZ,International
 EZU,International
+FBT,Healthcare
+FCG,Energy
+FCOM,Communication Services
+FDIS,Consumer Discretionary
+FDL,Value
 FDVV,Value
+FELC,US Broad Market
 FENI,International
+FENY,Energy
+FHLC,Healthcare
+FIDU,Industrials
+FMAT,Materials
+FMDE,US Broad Market
+FNCL,Financials
 FNDA,US Broad Market
 FNDE,Emerging Markets
 FNDF,International
 FNDX,Value
+FREL,Real Estate
+FSTA,Consumer Staples
 FTCS,US Broad Market
 FTEC,Technology
+FTXG,Consumer Staples
+FTXO,Financials
+FUTY,Utilities
 FVD,Value
+FXD,Consumer Discretionary
+FXR,Industrials
 GDX,Materials
 GDXJ,Materials
+GNOM,Healthcare
+GRID,Infrastructure
 GSLC,US Broad Market
+HACK,Technology
 HDV,Value
+HEFA,International
+HELX,Healthcare
+IAI,Financials
+IAK,Financials
 IBB,Healthcare
+ICF,Real Estate
 IDEV,International
+IDNA,Healthcare
+IDU,Utilities
+IDV,International
+IEDI,Consumer Discretionary
 IEFA,International
 IEMG,Emerging Markets
+IEO,Energy
 IEUR,International
 IGF,Infrastructure
 IGM,Technology
 IGV,Technology
+IHF,Healthcare
+IHI,Healthcare
 IJH,US Broad Market
 IJJ,Value
 IJK,Growth
 IJR,US Broad Market
+IJS,Value
 INDA,Emerging Markets
+INDS,Real Estate
+IOO,International
 IQLT,International
 ITA,Industrials
+ITB,Consumer Discretionary
 ITOT,US Broad Market
 IUSG,Growth
 IUSV,Value
@@ -94,48 +155,103 @@ IWR,US Broad Market
 IWS,Value
 IWV,US Broad Market
 IWY,Growth
+IXN,Technology
+IXP,Communication Services
 IXUS,International
+IYC,Consumer Discretionary
+IYE,Energy
+IYF,Financials
+IYH,Healthcare
+IYJ,Industrials
+IYK,Consumer Staples
+IYM,Materials
+IYR,Real Estate
+IYT,Industrials
 IYW,Technology
+IYZ,Communication Services
 JEPI,Value
 JEPQ,Value
+JETS,Industrials
 JGRO,Growth
 JIRE,International
+JQUA,US Broad Market
+JXI,Utilities
+KBE,Financials
+KBWB,Financials
+KCE,Financials
+KIE,Financials
+KRE,Financials
+KXI,Consumer Staples
+LIT,Other
 MDY,US Broad Market
+MEDX,Healthcare
 MGC,US Broad Market
 MGK,Growth
 MGV,Value
+MLPX,Energy
 MOAT,US Broad Market
+MORT,Real Estate
 MTUM,US Broad Market
+NETL,Real Estate
+NLR,Other
 NOBL,Value
+NXTG,Technology
 OEF,US Broad Market
+OIH,Energy
 ONEQ,Growth
+ONLN,Consumer Discretionary
 PAVE,Infrastructure
+PBJ,Consumer Staples
 PBUS,US Broad Market
+PEJ,Consumer Discretionary
+PICK,Other
+PJP,Healthcare
 PPA,Industrials
+PPH,Healthcare
 PRF,Value
+PSI,Technology
+PSR,Real Estate
+PUI,Utilities
 PVAL,Value
+PXE,Energy
+PXJ,Energy
 QLD,Other
+QLTY,US Broad Market
 QQQ,Growth
 QQQI,Value
 QQQM,Growth
+QTEC,Technology
 QUAL,US Broad Market
 QYLD,Value
 RDVY,Value
+REM,Real Estate
+REMX,Other
+REZ,Real Estate
+ROBO,Other
 RSP,US Broad Market
+RTH,Consumer Discretionary
 RWL,Value
+RWR,Real Estate
+SBIO,Healthcare
 SCHA,US Broad Market
 SCHB,US Broad Market
 SCHD,Value
 SCHE,Emerging Markets
 SCHF,International
 SCHG,Growth
+SCHH,Real Estate
 SCHM,US Broad Market
 SCHV,Value
 SCHX,US Broad Market
 SCZ,International
 SDVY,Value
 SDY,Value
+SEA,Industrials
+SIL,Materials
+SKYY,Technology
+SLX,Other
 SMH,Technology
+SOCL,Communication Services
 SOXL,Other
 SOXX,Technology
 SPDW,International
@@ -147,33 +263,49 @@ SPMO,US Broad Market
 SPSM,US Broad Market
 SPTM,US Broad Market
 SPY,US Broad Market
+SPYD,Value
 SPYG,Growth
 SPYI,Value
 SPYM,Other
 SPYV,Value
+SRVR,Real Estate
+TCAF,US Broad Market
+THRO,US Broad Market
 TQQQ,Other
+URA,Other
+URNM,Other
+URTH,International
 USMV,US Broad Market
+UTES,Utilities
+VAW,Materials
 VB,US Broad Market
 VBK,Growth
 VBR,Value
+VCR,Consumer Discretionary
 VDC,Consumer Staples
 VDE,Energy
 VEA,International
 VEU,International
 VFH,Financials
+VFLO,Value
 VGK,International
 VGT,Technology
 VHT,Healthcare
 VIG,US Broad Market
 VIGI,International
+VIS,Industrials
 VLUE,Value
+VNQ,Real Estate
+VNQI,Other
 VO,US Broad Market
 VOE,Value
+VONE,US Broad Market
 VONG,Growth
 VONV,Value
 VOO,US Broad Market
 VOOG,Growth
 VOT,Growth
+VOX,Communication Services
 VPL,International
 VPU,Utilities
 VSS,International
@@ -188,6 +320,12 @@ VXF,US Broad Market
 VXUS,International
 VYM,Value
 VYMI,International
+WCLD,Technology
+WOOD,Materials
+XAR,Industrials
+XBI,Healthcare
+XHB,Consumer Discretionary
+XLB,Materials
 XLC,Communication Services
 XLE,Energy
 XLF,Financials
@@ -195,6 +333,13 @@ XLG,US Broad Market
 XLI,Industrials
 XLK,Technology
 XLP,Consumer Staples
+XLRE,Real Estate
 XLU,Utilities
 XLV,Healthcare
 XLY,Consumer Discretionary
+XME,Materials
+XOP,Energy
+XPH,Healthcare
+XRT,Consumer Discretionary
+XSD,Technology
+XTN,Industrials
