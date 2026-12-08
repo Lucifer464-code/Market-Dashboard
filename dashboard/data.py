@@ -122,7 +122,14 @@ _PREFETCH_RANGES: list[tuple[str, str]] = [
 ]
 
 # Tabs whose A1:A2 metadata stamp the page header (load_stocks_metadata).
-_PREFETCH_META_TABS = ["ATH US", "ATH India", "Top G&L US", "Top G&L India"]
+_PREFETCH_META_TABS = [
+    "ATH US", "ATH India", "Top G&L US", "Top G&L India",
+    "Global Indices", "S&P500 Sectors", "NIFTY Indices", "NIFTY Sectors",
+    "NIFTY500Moment.50", "ETFs US", "ETFs US Sector Leaders",
+    "Biggest Leveraged Funds ", "Leveraged Sector Leaders", "ETFs India",
+    "Commodity ETFs", "Biggest Leveraged Funds(Com.)", "Crypto",
+    "Mutual Funds India",
+]
 
 
 @st.cache_data(ttl=28800)
