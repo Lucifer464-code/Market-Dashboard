@@ -131,7 +131,7 @@ def _make_metadata(market: str, price_date=None):
 
 class Config:
     SHEET_ID = "1uJoD2JRvzRpn2KHJa80aZADQ2DfRwm2qbZKMuv0PKBM"
-    ZERODHA_API_KEY = "gajj389620ihaoue"
+    from zerodha import api_key as ZERODHA_API_KEY  # local, gitignored: keeps the key out of the repo
     SERVICE_FILE = "service_account.json"
     ZERODHA_TOKEN_FILE = "zerodha_access_token.txt"
 

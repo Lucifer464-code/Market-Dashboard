@@ -2,6 +2,7 @@
 service_account.json
 .streamlit/secrets.toml
 zerodha_access_token.txt
+zerodha.py
 
 # Python
 .venv/
